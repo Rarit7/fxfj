@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物质详情 - 反兴奋剂信息平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: #fff;
+            border-bottom: 1px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        header .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 60px;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+            letter-spacing: -0.5px;
+        }
+
+        .nav {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav a {
+            text-decoration: none;
+            color: #666;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            color: #0066cc;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            margin: 20px auto;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            height: fit-content;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-section {
+            margin-bottom: 25px;
+        }
+
+        .sidebar-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .sidebar-title {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #999;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-item {
+            display: block;
+            padding: 8px 0;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s;
+            border-left: 2px solid transparent;
+            padding-left: 8px;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            color: #0066cc;
+            border-left-color: #0066cc;
+        }
+
+        /* Content Area */
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+
+        /* Cards */
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0;
+        }
+
+        .card-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+        }
+
+        .card-subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin: 24px 0 16px 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .section-title:first-child {
+            margin-top: 0;
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 14px;
+            color: #333;
+            word-break: break-word;
+        }
+
+        .info-value code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .tag-info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .tag-warning {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .tag-danger {
+            background: #ffebee;
+            color: #d32f2f;
+        }
+
+        .tag-success {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: #fafafa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        /* Description */
+        .description-text {
+            line-height: 1.8;
+            color: #666;
+            margin: 16px 0;
+        }
+
+        .list-item {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .list-item:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #0066cc;
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0066cc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        /* Paper List */
+        .paper-item {
+            padding: 16px;
+            border: 1px solid #f0f0f0;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .paper-item:hover {
+            border-color: #0066cc;
+            background: #f9f9f9;
+        }
+
+        .paper-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0066cc;
+            margin-bottom: 8px;
+            text-decoration: none;
+            display: block;
+            word-break: break-word;
+        }
+
+        .paper-title:hover {
+            text-decoration: underline;
+        }
+
+        .paper-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-size: 13px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .paper-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .paper-abstract {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .paper-relevance {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .relevance-badge {
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .relevance-bar {
+            width: 80px;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .relevance-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #2196f3);
+            border-radius: 3px;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .pagination-btn {
+            padding: 6px 12px;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            background: #fff;
+            color: #333;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .pagination-btn:hover:not(:disabled) {
+            border-color: #0066cc;
+            color: #0066cc;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-btn.active {
+            background: #0066cc;
+            color: #fff;
+            border-color: #0066cc;
+        }
+
+        /* Button */
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #0066cc;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #0052a3;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 1px solid #d0d0d0;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            header .container {
+                flex-direction: column;
+                height: auto;
+                gap: 10px;
+                padding: 12px 20px;
+            }
+
+            .nav {
+                width: 100%;
+                justify-content: space-around;
+                gap: 0;
+                flex-wrap: wrap;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .section-title {
+                font-size: 14px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">🔍 反兴奋剂信息平台</div>
+            <ul class="nav">
+                <li><a href="/">首页</a></li>
+                <li><a href="/substances.html">物质数据库</a></li>
+                <li><a href="#">研究论文</a></li>
+                <li><a href="#">报告</a></li>
+                <li><a href="#">设置</a></li>
+            </ul>
+        </div>
+    </header>
+
+
+    <!-- Main Content -->
+    <div class="main-layout container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <div class="sidebar-title">功能菜单</div>
+                <a href="/" class="sidebar-item">仪表板</a>
+                <a href="/substances.html" class="sidebar-item active">物质检索</a>
+                <a href="#" class="sidebar-item">论文库</a>
+                <a href="#" class="sidebar-item">近期要闻</a>
+                <a href="#" class="sidebar-item">案例分析</a>
+                <a href="#" class="sidebar-item">药品比对</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <div class="card" id="detailCard">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    加载中...
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Constants
+        const API_BASE_URL = 'http://localhost:8981';
+
+        // Get substance ID from URL
+        function getSubstanceIdFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        // Load substance details and related papers
+        async function loadSubstanceDetails() {
+            const substanceId = getSubstanceIdFromURL();
+
+            if (!substanceId) {
+                showError('未找到物质ID');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/v1/substances/${substanceId}`);
+
+                if (!response.ok) {
+                    throw new Error('物质不存在');
+                }
+
+                const substance = await response.json();
+                renderDetails(substance);
+
+                // Load related papers
+                loadRelatedPapers(substanceId);
+            } catch (error) {
+                console.error('Error loading substance:', error);
+                showError('无法加载物质数据: ' + error.message);
+            }
+        }
+
+        // Load related papers
+        async function loadRelatedPapers(substanceId) {
+            const papersSection = document.getElementById('papersSection');
+            if (!papersSection) {
+                console.log('papersSection not found in DOM');
+                return;
+            }
+
+            const url = `${API_BASE_URL}/api/v1/substances/${substanceId}/papers`;
+            console.log(`Loading papers from: ${url}`);
+
+            try {
+                const response = await fetch(url);
+                console.log(`API Response status: ${response.status}`);
+
+                if (response.ok) {
+                    const papers = await response.json();
+                    console.log(`Successfully loaded ${papers.length} papers`);
+
+                    if (papers && papers.length > 0) {
+                        renderPapers(papers);
+                    } else {
+                        papersSection.innerHTML = `
+                            <div class="section-title">📚 相关研究论文</div>
+                            <div class="empty-state">
+                                <div style="color: #999; padding: 20px;">暂无相关论文</div>
+                            </div>
+                        `;
+                    }
+                } else {
+                    // If endpoint doesn't exist or error
+                    console.log(`API returned status ${response.status}`);
+                    const errorText = await response.text();
+                    console.log(`Error response: ${errorText}`);
+
+                    papersSection.innerHTML = `
+                        <div class="section-title">📚 相关研究论文</div>
+                        <div class="empty-state">
+                            <div style="color: #999; padding: 20px;">
+                                无法加载论文数据 (错误代码: ${response.status})
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Failed to load papers:', error);
+                papersSection.innerHTML = `
+                    <div class="section-title">📚 相关研究论文</div>
+                    <div class="empty-state">
+                        <div style="color: #999; padding: 20px;">
+                            加载论文时出错: ${error.message}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Render substance details
+        function renderDetails(substance) {
+            const card = document.getElementById('detailCard');
+            const pageTitle = substance.chinese_name || substance.english_name || '物质详情';
+
+            // Update page title
+            document.title = pageTitle + ' - 反兴奋剂信息平台';
+
+            // Build detail HTML
+            const detailHTML = `
+                <div class="card-header">
+                    <div class="card-title">${substance.chinese_name || '暂无中文名'}</div>
+                    <div class="card-subtitle">${substance.english_name || '暂无英文名'}</div>
+                </div>
+
+                <div class="section-title">基本信息</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">中文名称</div>
+                        <div class="info-value">${substance.chinese_name || '-'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">英文名称</div>
+                        <div class="info-value">${substance.english_name || '-'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">CAS编号</div>
+                        <div class="info-value">${substance.cas_number ? `<code>${substance.cas_number}</code>` : '-'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">分子式</div>
+                        <div class="info-value">${substance.molecular_formula || '-'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">分子量</div>
+                        <div class="info-value">${substance.molecular_weight || '-'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">分类</div>
+                        <div class="info-value">
+                            ${substance.category ? `<span class="tag tag-info">${substance.category}</span>` : '-'}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">WADA目录信息</div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">目录条目</div>
+                        <div class="info-value">${substance.wada_list_entry || '-'}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">检测窗口</div>
+                        <div class="info-value">${substance.detection_window || '-'}</div>
+                    </div>
+                </div>
+
+                ${substance.main_metabolites ? `
+                <div class="section-title">主要代谢产物</div>
+                <div class="description-text">
+                    ${substance.main_metabolites}
+                </div>
+                ` : ''}
+
+                ${substance.detection_methods ? `
+                <div class="section-title">检测方法</div>
+                <div class="description-text">
+                    ${substance.detection_methods}
+                </div>
+                ` : ''}
+
+                ${substance.market_relevance ? `
+                <div class="section-title">市场相关性</div>
+                <div class="description-text">
+                    ${substance.market_relevance}
+                </div>
+                ` : ''}
+
+                <div id="papersSection"></div>
+
+                <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
+                    <a href="/substances.html" class="btn btn-secondary">← 返回物质列表</a>
+                </div>
+            `;
+
+            card.innerHTML = detailHTML;
+        }
+
+        // Render related papers
+        function renderPapers(papers) {
+            const papersSection = document.getElementById('papersSection');
+
+            if (!papersSection) {
+                console.log('papersSection not found');
+                return;
+            }
+
+            // Show maximum 5 papers
+            const papersToShow = papers.slice(0, 5);
+            const allPapers = papers;
+
+            let papersHTML = `
+                <div class="section-title">📚 相关研究论文 (共 ${allPapers.length} 篇)</div>
+                <div id="papersList">
+            `;
+
+            papersToShow.forEach((paper, index) => {
+                // 获取关联信息中的相关性评分
+                const association = paper.association || {};
+                const relevanceScore = association.relevance_score ? (association.relevance_score * 100) : 0;
+                const relevancePercent = Math.min(100, relevanceScore.toFixed(0));
+                const abstract = paper.abstract_en ? paper.abstract_en.substring(0, 200) + '...' : '无摘要';
+                const paperUrl = paper.url ? `<a href="${paper.url}" target="_blank" class="paper-title">${paper.title_en}</a>` : `<div class="paper-title">${paper.title_en}</div>`;
+
+                let authors = [];
+                try {
+                    if (paper.authors) {
+                        authors = typeof paper.authors === 'string' ? JSON.parse(paper.authors) : paper.authors;
+                    }
+                } catch (e) {
+                    console.log('Failed to parse authors:', e);
+                }
+
+                const authorsStr = authors.length > 0 ?
+                    authors.slice(0, 3).map(a => a.name || a).join(', ') + (authors.length > 3 ? ' 等' : '') :
+                    '未知作者';
+
+                papersHTML += `
+                    <div class="paper-item" data-paper-id="${paper.id}">
+                        ${paperUrl}
+                        <div class="paper-meta">
+                            <div class="paper-meta-item">📖 ${paper.journal || '未知期刊'}</div>
+                            <div class="paper-meta-item">📅 ${paper.publish_date ? paper.publish_date.split('T')[0] : '未知年份'}</div>
+                            <div class="paper-meta-item">👥 ${authorsStr}</div>
+                        </div>
+                        <div class="paper-abstract">${abstract}</div>
+                        <div class="paper-relevance">
+                            <span>相关性评分:</span>
+                            <span class="relevance-badge">${relevancePercent}%</span>
+                            <div class="relevance-bar">
+                                <div class="relevance-bar-fill" style="width: ${relevancePercent}%"></div>
+                            </div>
+                        </div>
+                        ${association.relevance_reason ? `<div style="margin-top: 8px; font-size: 12px; color: #999;">关联类型: ${association.association_type || '未知'} | ${association.relevance_reason}</div>` : ''}
+                    </div>
+                `;
+            });
+
+            papersHTML += `</div>`;
+
+            // Add pagination if there are more than 5 papers
+            if (allPapers.length > 5) {
+                const pageCount = Math.ceil(allPapers.length / 5);
+                papersHTML += `
+                    <div class="pagination">
+                        <button class="pagination-btn" onclick="loadPapersPage(1)" disabled>上一页</button>
+                `;
+
+                for (let i = 1; i <= Math.min(pageCount, 5); i++) {
+                    papersHTML += `
+                        <button class="pagination-btn ${i === 1 ? 'active' : ''}" onclick="loadPapersPage(${i})">${i}</button>
+                    `;
+                }
+
+                if (pageCount > 5) {
+                    papersHTML += `<span style="color: #999;">...</span>`;
+                }
+
+                papersHTML += `
+                        <button class="pagination-btn" onclick="loadPapersPage(2)">下一页</button>
+                    </div>
+                `;
+            }
+
+            papersSection.innerHTML = papersHTML;
+            console.log(`Successfully rendered ${papersToShow.length} papers`);
+        }
+
+        // Load papers page (for pagination)
+        function loadPapersPage(pageNum) {
+            const startIndex = (pageNum - 1) * 5;
+            const endIndex = startIndex + 5;
+            console.log(`Loading page ${pageNum}, showing papers ${startIndex + 1} to ${endIndex}`);
+            // This would be implemented with actual pagination logic
+        }
+
+        // Show error
+        function showError(message) {
+            const card = document.getElementById('detailCard');
+            card.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">⚠️</div>
+                    <div>${message}</div>
+                    <div style="margin-top: 16px;">
+                        <a href="/substances.html" class="btn btn-secondary">返回物质列表</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', loadSubstanceDetails);
+    </script>
+</body>
+</html>
