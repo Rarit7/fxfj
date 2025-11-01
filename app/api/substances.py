@@ -12,6 +12,13 @@ router = APIRouter(
 )
 
 
+@router.get("/categories/list", response_model=list[str])
+async def get_categories(db: Session = Depends(get_db)):
+    """获取所有分类"""
+    categories = db.query(SubstanceModel.category).distinct().all()
+    return [cat[0] for cat in categories if cat[0]]
+
+
 @router.get("", response_model=list[Substance])
 async def get_substances(
     skip: int = 0,
@@ -114,10 +121,3 @@ async def delete_substance(
     db.commit()
 
     return {"message": "物质已删除"}
-
-
-@router.get("/categories/list", response_model=list[str])
-async def get_categories(db: Session = Depends(get_db)):
-    """获取所有分类"""
-    categories = db.query(SubstanceModel.category).distinct().all()
-    return [cat[0] for cat in categories if cat[0]]
